@@ -43,11 +43,17 @@ JWT secrets; the Neon app-role password is chosen by you in step 1.
 4. Apply. First build runs `prisma migrate deploy` + seed (instruments + 4 sample
    job ads marked «نمونه»). Builds take several minutes on the free tier.
 
-## 4. URLs & demo accounts
-- Site: `https://job1838-web.onrender.com` (Persian RTL default; `/en`, `/hy`)
-- API health: `https://job1838-api.onrender.com/api/v1/health` · docs: `/api/docs`
+## 4. URLs & demo accounts  — ✅ LIVE & VERIFIED (2026-12-19)
+- Site: **https://job1838-web.onrender.com** (Persian RTL default; `/en`, `/hy`)
+- API health: https://job1838-api.onrender.com/api/v1/health · docs: `/api/docs`
 - Demo employer: `demo-employer@job1838.local` / `Demo1838!` (ATS board, job composer)
-- Candidate: register freely on the site (assessment take-flow needs the consent checkbox flow via API; UI in progress)
+- Candidate: register freely on the site.
+
+Verified live end-to-end: fa/en/hy render with correct dir/lang; 4 sample jobs +
+both instruments served from Neon; full candidate journey (consent gate 403 →
+consent → attempt → scored COMPLETED, Holland code, 6 scales → counseling →
+erasure 204); scenario-10 privacy holds in production (employer attempt peek 403,
+legacy `/assessments/results` 404).
 
 ## 5. Free-tier behavior (set expectations for reviewers)
 - Services **sleep after 15 min idle**; the first visit afterwards takes ~30–60 s
