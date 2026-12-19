@@ -1,5 +1,12 @@
 # JOB1838 — Free Demo Deployment (Render + Neon)
 
+> **Status (2026-12-19): the Neon database is already provisioned and verified.**
+> App role `job1838_app` created with a strong password, all 3 migrations (incl. RLS)
+> applied, instruments + 4 sample jobs seeded, and the full 20-test E2E suite passed
+> against Neon (scenario-10 privacy guarantees included). Only the Render blueprint
+> step remains. Use the **direct** endpoint (host WITHOUT `-pooler`) — the RLS
+> session-context design was verified against it.
+
 Target: public demo URLs for testing/review, $0/month.
 Stack: **Render** free web services (Next.js web + NestJS API) + **Neon** free Postgres (RLS intact).
 OpenSearch/Redis/RustFS/SMTP are intentionally omitted — the API falls back to DB search (tested) and in-app/console notifications.
@@ -55,3 +62,17 @@ JWT secrets; the Neon app-role password is chosen by you in step 1.
 ## 6. Updating the demo
 Push to `main` → Render auto-deploys both services; migrations + seed re-run
 idempotently on each API build.
+
+## 7. Running E2E against the remote Neon DB (optional)
+From a machine far from Frankfurt, per-query latency exceeds vitest's default 5 s
+test timeout — raise it (this is a harness artifact, not a product issue; Render→Neon
+is same-region):
+```
+DATABASE_URL=<app-role url> MIGRATION_DATABASE_URL=<owner url> \
+  pnpm --filter @job1838/api exec vitest run test/e2e --no-file-parallelism --testTimeout=90000 --hookTimeout=90000
+```
+
+## 8. Post-demo hardening (optional)
+The owner connection string was shared during setup — rotate it in Neon
+(Dashboard → Roles → reset password) and update `MIGRATION_DATABASE_URL` in Render.
+The runtime app-role password can be rotated the same way (`ALTER ROLE` + env update).
