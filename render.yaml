@@ -1,0 +1,59 @@
+# JOB1838 free demo blueprint — Render (web + api) + Neon (Postgres).
+# Deploy: Render Dashboard → New → Blueprint → connect the private GitHub repo.
+# Secrets (sync: false) are prompted at creation; see docs/DEPLOY.md.
+services:
+  - type: web
+    name: job1838-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: >-
+      corepack enable &&
+      pnpm install --frozen-lockfile --prod=false &&
+      pnpm --filter @job1838/contracts build &&
+      pnpm --filter @job1838/api build &&
+      pnpm --filter @job1838/api exec prisma migrate deploy &&
+      pnpm --filter @job1838/api exec prisma db seed
+    startCommand: node apps/api/dist/main.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.18.0
+      - key: API_PORT
+        value: 10000
+      - key: SEED_DEMO_DATA
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: MIGRATION_DATABASE_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: WEB_URL
+        fromService:
+          type: web
+          name: job1838-web
+          envVarKey: RENDER_EXTERNAL_URL
+
+  - type: web
+    name: job1838-web
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: >-
+      corepack enable &&
+      pnpm install --frozen-lockfile --prod=false &&
+      pnpm --filter @job1838/contracts build &&
+      pnpm --filter @job1838/web build
+    startCommand: pnpm --filter @job1838/web start
+    healthCheckPath: /fa
+    envVars:
+      - key: NODE_VERSION
+        value: 24.18.0
+      - key: API_URL
+        fromService:
+          type: web
+          name: job1838-api
+          envVarKey: RENDER_EXTERNAL_URL

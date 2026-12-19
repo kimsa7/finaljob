@@ -1,0 +1,61 @@
+@import './tokens.css';
+
+/* Ripple — GPU-only transform/opacity, ≤12% opacity, 450ms (blueprint §2). */
+@keyframes job1838-ripple {
+  from {
+    transform: scale(0);
+    opacity: 0.12;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.job1838-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: currentColor;
+  animation: job1838-ripple 450ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .job1838-ripple {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Skeleton shimmer */
+@keyframes job1838-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.job1838-skeleton {
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.06) 25%, rgb(0 0 0 / 0.12) 50%, rgb(0 0 0 / 0.06) 75%);
+  background-size: 200% 100%;
+  animation: job1838-shimmer 1.6s linear infinite;
+}
+
+.surface-dark .job1838-skeleton {
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.06) 25%, rgb(255 255 255 / 0.12) 50%, rgb(255 255 255 / 0.06) 75%);
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .job1838-skeleton {
+    animation: none;
+  }
+}
+
+/* Tabular numerals for salaries/KPIs/scores */
+.tnum {
+  font-feature-settings: 'tnum';
+  font-variant-numeric: tabular-nums;
+}

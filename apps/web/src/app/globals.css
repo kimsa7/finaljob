@@ -1,0 +1,63 @@
+@import 'tailwindcss';
+@import '@job1838/ui/styles.css';
+
+@theme inline {
+  --font-sans: var(--font-fa);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--cream-50);
+  color: var(--ink-900);
+  font-family: var(--font-fa);
+  /* Persian body needs diacritic clearance (blueprint typography). */
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[lang='en'] body {
+  line-height: 1.5;
+}
+
+html[lang='hy'] body {
+  font-family: var(--font-hy);
+  line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Certificate hologram helpers (blueprint §6B) — GPU transform/opacity only. */
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+@keyframes cert-sheen {
+  0% {
+    transform: translateX(-150%) skewX(-18deg);
+  }
+  55%,
+  100% {
+    transform: translateX(350%) skewX(-18deg);
+  }
+}
+
+.cert-sheen {
+  animation: cert-sheen 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cert-sheen {
+    animation: none;
+  }
+}

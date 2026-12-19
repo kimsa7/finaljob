@@ -1,0 +1,51 @@
+/* JOB1838 design tokens — Hybrid Executive (poster-measured).
+   Light reading surfaces by default; .surface-dark for hero/LMS signature areas. */
+:root {
+  --brand-lime: #89e14d;
+  --brand-lime-cta: #75d859;
+  --brand-green-a11y: #1e7e34;
+  --navy-teal-950: #00171f;
+  --navy-teal-900: #012a30;
+  --gold-500: #c9a227;
+  --cream-50: #faf7f2;
+  --surface-white: #ffffff;
+  --ink-900: #111827;
+  --ink-on-dark: #e6edf3;
+
+  --dept-industry: #002c47;
+  --dept-industry-glow: #14b8a6;
+  --dept-assessment: #012b15;
+  --dept-assessment-glow: #89e14d;
+  --dept-academy: #1c183d;
+  --dept-academy-glow: #8b5cf6;
+  --dept-consulting: #642b00;
+  --dept-consulting-glow: #f59e0b;
+  --dept-legal: #013e3f;
+  --dept-legal-glow: #06b6d4;
+
+  --success: #047857;
+  --warn: #d97706;
+  --danger: #dc2626;
+  --info: #0369a1;
+
+  --radius-input: 8px;
+  --radius-card: 12px;
+  --radius-hero: 20px;
+
+  --font-fa: 'Vazirmatn Variable', 'Vazirmatn', system-ui, sans-serif;
+  --font-hy: 'Noto Sans Armenian Variable', 'Noto Sans Armenian', system-ui, sans-serif;
+}
+
+.surface-dark {
+  --surface: var(--navy-teal-950);
+  --surface-2: var(--navy-teal-900);
+  --text: var(--ink-on-dark);
+  --accent: var(--brand-lime);
+}
+
+.surface-light {
+  --surface: var(--cream-50);
+  --surface-2: var(--surface-white);
+  --text: var(--ink-900);
+  --accent: var(--brand-green-a11y);
+}

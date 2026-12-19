@@ -1,0 +1,330 @@
+{
+  "meta": {
+    "title": "JOB1838® — Human Capital & Talent Development Ecosystem",
+    "description": "From talent to success: discover talent, scientific assessment, learning, employer connection and career growth in one platform."
+  },
+  "nav": {
+    "jobs": "Jobs",
+    "academy": "Academy",
+    "assessment": "Talent Assessment",
+    "organizations": "For Organizations",
+    "login": "Sign in",
+    "register": "Sign up",
+    "soundOn": "Sound: on",
+    "soundOff": "Sound: off",
+    "language": "Language",
+    "home": "Home"
+  },
+  "hero": {
+    "headline": "The Intelligent Human Capital Ecosystem",
+    "subheadline": "From talent to success, we are with you...",
+    "tagline": "One platform, every opportunity",
+    "cta": "Discover your career talent",
+    "motto": "Build your career future intelligently with JOB1838...",
+    "fallbackAlt": "JOB1838 ecosystem view: a glowing core surrounded by five departments",
+    "interact": "Interactive explorer — click any department"
+  },
+  "trust": {
+    "title": "Trust before any promise",
+    "licensed": "Verifiable licenses",
+    "experts": "Genuinely credentialed instructors and psychologists",
+    "privacy": "Transparent, user-controlled privacy",
+    "honest": "Real statistics; no fake timers or fabricated discounts"
+  },
+  "lifecycle": {
+    "title": "The closed-loop career lifecycle",
+    "subtitle": "Six connected stages, from discovering talent to sustainable growth",
+    "stages": {
+      "discover": { "name": "Discover", "desc": "Discover talent and ability" },
+      "assess": { "name": "Assess", "desc": "Scientific, specialist assessment" },
+      "develop": { "name": "Develop", "desc": "Learning and skill development" },
+      "connect": { "name": "Connect", "desc": "Connect to employers and industry" },
+      "employ": { "name": "Employ", "desc": "Hiring and entering the job market" },
+      "grow": { "name": "Grow", "desc": "Career growth or business development" }
+    }
+  },
+  "departments": {
+    "title": "Five departments, one ecosystem",
+    "subtitle": "One platform, every opportunity",
+    "items": {
+      "industry": {
+        "name": "Industrial Relations",
+        "desc": "Smart job discovery, multi-version resumes, hiring pipelines and 30/90/180-day retention tracking"
+      },
+      "assessment": {
+        "name": "Talent Assessment",
+        "desc": "MBTI, DISC, Holland and motivational assessments with psychologist interpretation and signed reports"
+      },
+      "consulting": {
+        "name": "Consulting & Market Development",
+        "desc": "Management, sales and market-expansion consulting focused on construction, road building and FMCG"
+      },
+      "legal": {
+        "name": "Legal & Organizational Development",
+        "desc": "Confidential labor-law cases, encrypted documents and corporate HR advisory"
+      },
+      "academy": {
+        "name": "Academy & Skill Development",
+        "desc": "JOB1838 Academy with seven specialized schools and verifiable digital certificates"
+      }
+    }
+  },
+  "jobsPreview": {
+    "title": "Latest job opportunities",
+    "viewAll": "View all jobs",
+    "empty": "No opportunities published yet.",
+    "loadError": "Could not load opportunities.",
+    "apply": "Apply",
+    "salary": "Salary",
+    "negotiable": "Negotiable"
+  },
+  "academy": {
+    "title": "JOB1838 Academy",
+    "subtitle": "Seven specialized schools; watching is not mastery",
+    "schools": {
+      "management": "School of Management & Leadership",
+      "technical": "School of Technical & Industrial Skills",
+      "sales": "School of Sales & Marketing",
+      "tech": "School of Technology & AI",
+      "personal": "School of Personal Development & Soft Skills",
+      "entrepreneurship": "School of Entrepreneurship & Self-Employment",
+      "international": "School of International Skills"
+    },
+    "certTitle": "Verifiable digital certificates",
+    "certDesc": "Unique ID, QR code and public verification URL; Open Badges compatible"
+  },
+  "stats": {
+    "title": "The ecosystem at a glance",
+    "departments": "Specialized departments",
+    "schools": "Academy schools",
+    "stages": "Lifecycle stages",
+    "states": "Skill verification states"
+  },
+  "certificate": {
+    "sample": "Sample",
+    "title": "Digital skill certificate",
+    "name": "Sara Mohammadi",
+    "courseName": "Professional Sales Management",
+    "issuer": "Issuer",
+    "issuerName": "JOB1838 Academy — School of Sales & Marketing",
+    "duration": "Duration",
+    "hours": "hours",
+    "issued": "Issued",
+    "score": "Score",
+    "id": "ID",
+    "seal": "Digital seal",
+    "flip": "Flip certificate (show QR)",
+    "backTitle": "Public verification",
+    "scan": "Scan the QR or visit:",
+    "openBadges": "Open Badges compatible",
+    "sampleNote": "This is a demonstration sample; real certificates are issued only after skill evaluation and verification."
+  },
+  "profile": {
+    "title": "Smart Professional Profile",
+    "subtitle": "One living record for your entire career journey",
+    "scenarioTitle": "A real example path",
+    "scenario": "A candidate with 2 years of sales experience targets a Sales Manager role: a skill-gap report (leadership & team management), a phased learning plan, post-course skill evaluation, a human-reviewed employer referral and 30/90/180-day retention tracking.",
+    "steps": {
+      "gap": "Skill-gap report",
+      "plan": "Learning path",
+      "eval": "Skill evaluation",
+      "referral": "Employer referral",
+      "retention": "Retention tracking"
+    }
+  },
+  "b2b": {
+    "title": "Solutions for organizations",
+    "desc": "Corporate training (LMS), recruitment & ATS, legal and organizational-development consulting — with executive reports and strict confidentiality separation.",
+    "cta": "Request a corporate demo"
+  },
+  "verify": {
+    "title": "Certificate verification",
+    "desc": "Enter a certificate's unique code to verify its authenticity.",
+    "placeholder": "Certificate code",
+    "cta": "Verify certificate",
+    "disclaimer": "JOB1838 certificates are not equivalent to a university or government degree."
+  },
+  "footer": {
+    "tagline": "HUMAN CAPITAL & TALENT DEVELOPMENT PLATFORM",
+    "motto": "Discover Talent • Develop Skills • Connect Industry • Build Careers",
+    "rights": "All rights reserved for JOB1838®.",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "contact": "Contact"
+  },
+  "auth": {
+    "loginTitle": "Sign in to JOB1838",
+    "registerTitle": "Create your account",
+    "identifier": "Email or mobile number",
+    "email": "Email",
+    "phone": "Mobile number",
+    "password": "Password",
+    "fullName": "Full name",
+    "totp": "One-time code (MFA)",
+    "intentLabel": "Why are you joining?",
+    "intent": {
+      "CANDIDATE": "Candidate",
+      "EMPLOYER": "Employer",
+      "STUDENT": "Learner",
+      "INSTRUCTOR": "Instructor"
+    },
+    "submitLogin": "Sign in",
+    "submitRegister": "Create account",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already have an account?",
+    "registerLink": "Sign up",
+    "loginLink": "Sign in",
+    "passwordHint": "At least 10 characters, with a letter and a digit",
+    "errors": {
+      "VALIDATION_FAILED": "Please check your input.",
+      "UNAUTHENTICATED": "Invalid session; please sign in again.",
+      "FORBIDDEN": "You do not have access.",
+      "NOT_FOUND": "Not found.",
+      "CONFLICT": "This email/number is already registered.",
+      "RATE_LIMITED": "Too many attempts; try again shortly.",
+      "MFA_REQUIRED": "Enter your one-time code.",
+      "MFA_INVALID": "Invalid one-time code.",
+      "CONSENT_REQUIRED": "Consent is required.",
+      "INVALID_TRANSITION": "This status change is not allowed.",
+      "SPLIT_INVALID": "Invalid revenue split.",
+      "INTERNAL": "Internal error; please try again."
+    }
+  },
+  "jobs": {
+    "title": "Job opportunities",
+    "searchPlaceholder": "Search job title or skill…",
+    "city": "City",
+    "employmentType": "Employment type",
+    "types": {
+      "FULL_TIME": "Full-time",
+      "PART_TIME": "Part-time",
+      "CONTRACT": "Contract",
+      "INTERNSHIP": "Internship",
+      "REMOTE": "Remote"
+    },
+    "filter": "Apply filters",
+    "resultsCount": "{count, plural, one {# job} other {# jobs}}",
+    "empty": "No jobs match your filters.",
+    "page": "Page {page}"
+  },
+  "portal": {
+    "dashboard": "Dashboard",
+    "profile": "Professional Profile",
+    "resumes": "Resumes",
+    "applications": "My Applications",
+    "employerJobs": "My Jobs",
+    "financeTitle": "Revenue splits",
+    "logout": "Sign out",
+    "welcome": "Welcome, {name}",
+    "candidateHome": "Your career path",
+    "employerHome": "Hiring management",
+    "recentApplications": "Recent applications",
+    "recentJobs": "Recent jobs",
+    "noApplications": "You have not applied yet.",
+    "browseJobs": "Browse jobs",
+    "profileSaved": "Profile saved.",
+    "headline": "Professional headline",
+    "city": "City",
+    "about": "About me",
+    "save": "Save",
+    "resumeNew": "New resume",
+    "resumeName": "Version name",
+    "resumeHeadline": "Resume headline",
+    "resumeDefault": "Default version",
+    "resumeSections": "Sections",
+    "addSection": "Add section",
+    "sectionKinds": {
+      "EXPERIENCE": "Experience",
+      "EDUCATION": "Education",
+      "SKILL": "Skill",
+      "CERTIFICATE": "Certificate",
+      "PROJECT": "Project",
+      "LANGUAGE": "Language"
+    },
+    "sectionTitle": "Title",
+    "sectionOrg": "Organization",
+    "sectionStart": "Start (YYYY-MM)",
+    "sectionEnd": "End (YYYY-MM)",
+    "sectionDesc": "Description",
+    "resumeEmpty": "You have not created a resume yet.",
+    "resumeSaved": "Resume saved.",
+    "delete": "Delete",
+    "edit": "Edit",
+    "applyTitle": "Job application",
+    "applyResume": "Choose a resume",
+    "applyCover": "Cover note (optional)",
+    "applySubmit": "Submit application",
+    "applyDone": "Your application was submitted.",
+    "withdraw": "Withdraw",
+    "status": {
+      "SUBMITTED": "Submitted",
+      "SCREENING": "Screening",
+      "REFERRED": "Referred",
+      "INTERVIEW": "Interview",
+      "OFFER": "Offer",
+      "HIRED": "Hired",
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn"
+    },
+    "jobNew": "New job",
+    "jobTitle": "Job title",
+    "jobDesc": "Job description",
+    "jobCity": "City",
+    "jobType": "Employment type",
+    "jobSalaryMin": "Minimum salary (IRR)",
+    "jobSalaryMax": "Maximum salary (IRR)",
+    "jobCreate": "Create job",
+    "jobPublish": "Publish",
+    "jobStatus": {
+      "DRAFT": "Draft",
+      "OPEN": "Open",
+      "CLOSED": "Closed",
+      "ARCHIVED": "Archived"
+    },
+    "applicants": "Applicants",
+    "viewResume": "View resume",
+    "moveTo": "Move to",
+    "noApplicants": "No applicants yet.",
+    "psychNote": "A candidate's private psychometric results are never shown without their explicit consent.",
+    "signInRequired": "Sign in to access this area.",
+    "close": "Close"
+  },
+  "finance": {
+    "title": "Revenue split rules",
+    "subtitle": "Percentages are basis points (bps); 10000 = 100%. Expenses are deducted from gross first; shares apply to the net remainder.",
+    "scope": "Revenue scope",
+    "scopes": {
+      "COURSE": "Course",
+      "ASSESSMENT": "Assessment",
+      "CONSULTING": "Consulting",
+      "LEGAL": "Legal",
+      "RECRUITMENT": "Recruitment",
+      "SUBSCRIPTION": "Subscription"
+    },
+    "party": "Party",
+    "parties": {
+      "INSTRUCTOR": "Instructor",
+      "PSYCHOLOGIST": "Psychologist",
+      "CONSULTANT": "Consultant",
+      "FRANCHISE": "Franchise",
+      "HQ": "Headquarters"
+    },
+    "shareBps": "Share (bps)",
+    "expenseBps": "Expense (bps)",
+    "addEntry": "Add party",
+    "saveRule": "Save rule",
+    "saved": "Rule saved.",
+    "invalid": "Shares must sum to exactly 10000 and parties must be unique.",
+    "preview": "Settlement preview",
+    "previewAmount": "Sample amount (IRR)",
+    "expense": "Expense",
+    "mfaNote": "This area requires Finance Manager sign-in with MFA.",
+    "empty": "No rules configured yet."
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "Something went wrong.",
+    "retry": "Try again",
+    "skipToContent": "Skip to content"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "extends": "../../packages/config/tsconfig/nest.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "types": ["node", "reflect-metadata"]
+  },
+  "include": ["src"],
+  "exclude": ["src/generated", "test", "dist"]
+}

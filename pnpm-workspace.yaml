@@ -1,0 +1,31 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "e2e"
+
+allowBuilds:
+  "@scarf/scarf": false
+
+catalog:
+  eslint: ^10.17.0
+  typescript: ^5.9.3
+  vitest: ^4.0.0
+
+minimumReleaseAgeExclude:
+  - "@tanstack/query-core@5.108.9"
+  - "@tanstack/react-query@5.108.9"
+  - nodemailer@10.6.8
+
+permissions:
+  "@parcel/watcher":
+    build: true
+  "@prisma/engines":
+    build: true
+  "@swc/core":
+    build: true
+  dotenv:
+    skills: false
+  esbuild:
+    build: true
+  prisma:
+    build: true

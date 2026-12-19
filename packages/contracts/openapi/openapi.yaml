@@ -1,0 +1,973 @@
+openapi: 3.1.0
+info:
+  title: JOB1838 API
+  version: 0.1.0
+  description: >
+    Phase 1 contracts-first skeleton. Persian-first, multilingual (fa/en/hy).
+    Error bodies use stable machine codes (see ApiError); UI localizes them.
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: auth
+  - name: profile
+  - name: jobs
+  - name: resumes
+  - name: applications
+  - name: payments
+  - name: assessments
+  - name: counseling
+paths:
+  /auth/register:
+    post:
+      tags: [auth]
+      security: []
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterInput' }
+      responses:
+        '201':
+          description: Registered
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /auth/login:
+    post:
+      tags: [auth]
+      security: []
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginInput' }
+      responses:
+        '200':
+          description: Authenticated (or MFA challenge)
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AuthResponse'
+                  - $ref: '#/components/schemas/MfaChallenge'
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /auth/refresh:
+    post:
+      tags: [auth]
+      security: []
+      operationId: refresh
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshInput' }
+      responses:
+        '200':
+          description: Rotated tokens
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthTokens' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      responses:
+        '204': { description: Session revoked }
+  /auth/mfa/enroll:
+    post:
+      tags: [auth]
+      operationId: mfaEnroll
+      responses:
+        '200':
+          description: TOTP enrollment material
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MfaEnrollResponse' }
+  /auth/mfa/verify:
+    post:
+      tags: [auth]
+      operationId: mfaVerify
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MfaVerifyInput' }
+      responses:
+        '204': { description: MFA enabled }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /me:
+    get:
+      tags: [profile]
+      operationId: getMyProfile
+      responses:
+        '200':
+          description: Current profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserProfile' }
+    patch:
+      tags: [profile]
+      operationId: updateMyProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateProfileInput' }
+      responses:
+        '200':
+          description: Updated profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserProfile' }
+  /jobs:
+    get:
+      tags: [jobs]
+      security: []
+      operationId: listJobs
+      description: >-
+        With `q`, uses OpenSearch hybrid matching (BM25 with fa/en/hy analyzers +
+        kNN, min-max normalized, 0.6/0.4 weights) when the cluster is available;
+        otherwise falls back to database substring matching. `locale` boosts the
+        matching language fields.
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: locale, in: query, schema: { type: string, enum: [fa, en, hy], default: fa } }
+        - { name: city, in: query, schema: { type: string } }
+        - { name: employmentType, in: query, schema: { $ref: '#/components/schemas/EmploymentType' } }
+        - { name: salaryMin, in: query, schema: { type: integer } }
+        - { name: skillId, in: query, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        '200':
+          description: Paginated open jobs
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobPage' }
+    post:
+      tags: [jobs]
+      operationId: createJob
+      description: Employer only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/JobCreateInput' }
+      responses:
+        '201':
+          description: Created draft job
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Job' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /jobs/{id}:
+    get:
+      tags: [jobs]
+      security: []
+      operationId: getJob
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200':
+          description: Job detail
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Job' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /jobs/{id}/publish:
+    post:
+      tags: [jobs]
+      operationId: publishJob
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200':
+          description: Published
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Job' }
+  /resumes:
+    get:
+      tags: [resumes]
+      operationId: listMyResumes
+      responses:
+        '200':
+          description: Candidate's resume versions
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Resume' } }
+    post:
+      tags: [resumes]
+      operationId: createResume
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResumeCreateInput' }
+      responses:
+        '201':
+          description: Created resume version
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Resume' }
+  /resumes/{id}:
+    patch:
+      tags: [resumes]
+      operationId: updateResume
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResumeUpdateInput' }
+      responses:
+        '200':
+          description: Updated (version incremented)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Resume' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [resumes]
+      operationId: deleteResume
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '204': { description: Deleted }
+  /applications:
+    post:
+      tags: [applications]
+      operationId: apply
+      description: Candidate applies with one of their resumes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApplyInput' }
+      responses:
+        '201':
+          description: Application submitted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Application' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [applications]
+      operationId: listMyApplications
+      responses:
+        '200':
+          description: Candidate's applications
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Application' } }
+  /applications/{id}/transition:
+    post:
+      tags: [applications]
+      operationId: transitionApplication
+      description: >
+        Employer (own jobs) or Specialist (referral). Invalid transitions rejected.
+        Psychometric data is NEVER part of this payload or its responses.
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TransitionInput' }
+      responses:
+        '200':
+          description: Transitioned
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Application' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /payments/intents:
+    post:
+      tags: [payments]
+      operationId: createPaymentIntent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentIntentInput' }
+      responses:
+        '201':
+          description: Intent created at gateway
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Payment' }
+  /payments/split-rules:
+    get:
+      tags: [payments]
+      operationId: listSplitRules
+      description: Finance Manager / Super Admin only.
+      responses:
+        '200':
+          description: Configured split rules
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/SplitRule' } }
+    put:
+      tags: [payments]
+      operationId: upsertSplitRule
+      description: >
+        Admin-configurable. expenseBps deducted from gross first; entry shares
+        apply to the net remainder and must sum to exactly 10000 bps.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SplitRuleInput' }
+      responses:
+        '200':
+          description: Saved rule
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SplitRule' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /assessments/instruments:
+    get:
+      tags: [assessments]
+      security: []
+      operationId: listInstruments
+      description: Public catalog of active instruments (fa/en/hy bundles).
+      responses:
+        '200':
+          description: Instrument summaries
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/InstrumentSummary' } }
+  /assessments/instruments/{id}:
+    get:
+      tags: [assessments]
+      security: []
+      operationId: getInstrument
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200':
+          description: Full instrument definition for the take flow
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InstrumentDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /assessments/consents:
+    post:
+      tags: [assessments]
+      operationId: grantConsent
+      description: Idempotent while an active consent of the same type exists.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsentGrantInput' }
+      responses:
+        '201':
+          description: Active consent record
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConsentRecord' }
+    get:
+      tags: [assessments]
+      operationId: listConsents
+      responses:
+        '200':
+          description: Own consent history (owner-only RLS)
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ConsentRecord' } }
+  /assessments/consents/{id}:
+    delete:
+      tags: [assessments]
+      operationId: revokeConsent
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '204': { description: Revoked }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /assessments/attempts:
+    post:
+      tags: [assessments]
+      operationId: startAttempt
+      description: >
+        Candidate/Student only. Requires an active PSYCHOMETRIC_TESTING consent
+        (403 CONSENT_REQUIRED otherwise); the consent id is snapshotted on the
+        attempt. Resumes an unfinished attempt for the same instrument.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AttemptStartInput' }
+      responses:
+        '201':
+          description: Attempt in progress
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AttemptSummary' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    get:
+      tags: [assessments]
+      operationId: listAttempts
+      responses:
+        '200':
+          description: Own attempts only
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/AttemptSummary' } }
+  /assessments/attempts/{id}:
+    get:
+      tags: [assessments]
+      operationId: getAttempt
+      description: Confidential read — audited.
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200':
+          description: Attempt with computed result (null until submitted)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AttemptDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [assessments]
+      operationId: deleteAttempt
+      description: Right to erasure — cascades the confidential result. Audited.
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '204': { description: Erased }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /assessments/attempts/{id}/submit:
+    post:
+      tags: [assessments]
+      operationId: submitAttempt
+      description: Deterministic server-side scoring; one submission per attempt.
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AttemptSubmitInput' }
+      responses:
+        '201':
+          description: Scored attempt (interpretation still pending specialist review)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AttemptDetail' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /assessments/reviews:
+    get:
+      tags: [assessments]
+      operationId: listPendingReviews
+      description: Psychologist / Specialist / Super Admin only.
+      responses:
+        '200':
+          description: Completed attempts awaiting human sign-off
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    attemptId: { type: string, format: uuid }
+                    candidateName: { type: string }
+                    instrumentKind: { type: string }
+                    completedAt: { type: [string, 'null'], format: date-time }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /assessments/attempts/{id}/review:
+    post:
+      tags: [assessments]
+      operationId: reviewAttempt
+      description: >
+        Specialist sign-off (acceptance scenario 3). Merges the interpretive
+        report into the result payload; notifies the candidate. Once only.
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewInput' }
+      responses:
+        '201':
+          description: Reviewed attempt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AttemptDetail' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /assessments/counseling:
+    post:
+      tags: [counseling]
+      operationId: requestCounseling
+      responses:
+        '201':
+          description: Requested session (notes never visible to the candidate)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CounselingSession' }
+    get:
+      tags: [counseling]
+      operationId: listMyCounseling
+      responses:
+        '200':
+          description: Own sessions, notes stripped
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/CounselingSession' } }
+  /assessments/counseling/queue:
+    get:
+      tags: [counseling]
+      operationId: counselingQueue
+      description: Staff see all; an assigned specialist sees their own. Notes visible.
+      responses:
+        '200':
+          description: Sessions queue
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/CounselingSession' } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /assessments/counseling/{id}/schedule:
+    post:
+      tags: [counseling]
+      operationId: scheduleCounseling
+      description: REQUESTED/SCHEDULED → SCHEDULED; assigns the calling specialist.
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CounselingScheduleInput' }
+      responses:
+        '201':
+          description: Scheduled session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CounselingSession' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /assessments/counseling/{id}/complete:
+    post:
+      tags: [counseling]
+      operationId: completeCounseling
+      description: SCHEDULED → COMPLETED. Summary is candidate-visible; notes are not.
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CounselingCompleteInput' }
+      responses:
+        '201':
+          description: Completed session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CounselingSession' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /assessments/counseling/{id}/cancel:
+    post:
+      tags: [counseling]
+      operationId: cancelCounseling
+      description: Candidate cancels their own open session; staff may cancel any open session.
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '201':
+          description: Cancelled session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CounselingSession' }
+        '409': { $ref: '#/components/responses/Conflict' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    ValidationFailed:
+      description: Schema or domain validation failed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Unauthenticated:
+      description: Missing/invalid/expired credentials
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Forbidden:
+      description: Authenticated but not permitted (role or record-level)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    NotFound:
+      description: Resource not found or not visible to caller
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Conflict:
+      description: Duplicate or state conflict
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+  schemas:
+    ApiError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: {}
+    Locale: { type: string, enum: [fa, en, hy] }
+    Role:
+      type: string
+      enum: [SUPER_ADMIN, DEPARTMENT_ADMIN, HR, EMPLOYER, LEGAL_CONSULTANT, SPECIALIST, PSYCHOLOGIST, INSTRUCTOR, STUDENT, CANDIDATE, PROJECT_CONSULTANT, FRANCHISE_MANAGER, FINANCE_MANAGER, SUPPORT_AGENT]
+    EmploymentType: { type: string, enum: [FULL_TIME, PART_TIME, CONTRACT, INTERNSHIP, REMOTE] }
+    ApplicationStatus: { type: string, enum: [SUBMITTED, SCREENING, REFERRED, INTERVIEW, OFFER, HIRED, REJECTED, WITHDRAWN] }
+    SkillState: { type: string, enum: [WATCHED, COMPLETED, VERIFIED] }
+    RegisterInput:
+      type: object
+      required: [password, fullName, intent]
+      properties:
+        email: { type: string, format: email }
+        phone: { type: string }
+        password: { type: string, minLength: 10 }
+        fullName: { type: string }
+        locale: { $ref: '#/components/schemas/Locale' }
+        intent: { type: string, enum: [CANDIDATE, EMPLOYER, STUDENT, INSTRUCTOR] }
+    LoginInput:
+      type: object
+      required: [identifier, password]
+      properties:
+        identifier: { type: string }
+        password: { type: string }
+        totp: { type: string, minLength: 6, maxLength: 6 }
+    RefreshInput:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string }
+    MfaChallenge:
+      type: object
+      required: [mfaRequired]
+      properties:
+        mfaRequired: { type: boolean, enum: [true] }
+    MfaEnrollResponse:
+      type: object
+      required: [otpauthUrl, secret]
+      properties:
+        otpauthUrl: { type: string }
+        secret: { type: string }
+    MfaVerifyInput:
+      type: object
+      required: [totp]
+      properties:
+        totp: { type: string, minLength: 6, maxLength: 6 }
+    AuthTokens:
+      type: object
+      required: [accessToken, refreshToken, expiresIn]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        expiresIn: { type: integer }
+    SessionUser:
+      type: object
+      required: [id, fullName, locale, roles, branchId, mfaEnabled]
+      properties:
+        id: { type: string, format: uuid }
+        fullName: { type: string }
+        locale: { $ref: '#/components/schemas/Locale' }
+        roles: { type: array, items: { $ref: '#/components/schemas/Role' } }
+        branchId: { type: [string, 'null'], format: uuid }
+        mfaEnabled: { type: boolean }
+    AuthResponse:
+      type: object
+      required: [user, tokens]
+      properties:
+        user: { $ref: '#/components/schemas/SessionUser' }
+        tokens: { $ref: '#/components/schemas/AuthTokens' }
+    UserProfile:
+      type: object
+      required: [id, userId, fullName, locale, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        fullName: { type: string }
+        headline: { type: [string, 'null'] }
+        city: { type: [string, 'null'] }
+        locale: { $ref: '#/components/schemas/Locale' }
+        about: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+    UpdateProfileInput:
+      type: object
+      properties:
+        fullName: { type: string }
+        headline: { type: [string, 'null'] }
+        city: { type: [string, 'null'] }
+        about: { type: [string, 'null'] }
+        locale: { $ref: '#/components/schemas/Locale' }
+    JobCreateInput:
+      type: object
+      required: [title, description, city, employmentType]
+      properties:
+        title: { type: string }
+        description: { type: string }
+        city: { type: string }
+        employmentType: { $ref: '#/components/schemas/EmploymentType' }
+        salaryMin: { type: [integer, 'null'] }
+        salaryMax: { type: [integer, 'null'] }
+        currency: { type: string, enum: [IRR, USD, AMD] }
+        skillIds: { type: array, items: { type: string, format: uuid } }
+    Job:
+      type: object
+      required: [id, employerId, organizationName, title, description, city, employmentType, currency, status, skills, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        employerId: { type: string, format: uuid }
+        organizationName: { type: string }
+        title: { type: string }
+        description: { type: string }
+        city: { type: string }
+        employmentType: { $ref: '#/components/schemas/EmploymentType' }
+        salaryMin: { type: [integer, 'null'] }
+        salaryMax: { type: [integer, 'null'] }
+        currency: { type: string }
+        status: { type: string, enum: [DRAFT, OPEN, CLOSED, ARCHIVED] }
+        skills: { type: array, items: { type: object, properties: { id: { type: string }, name: { type: string } } } }
+        publishedAt: { type: [string, 'null'], format: date-time }
+        createdAt: { type: string, format: date-time }
+    JobPage:
+      type: object
+      required: [items, total, page, pageSize]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Job' } }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+    ResumeSection:
+      type: object
+      required: [kind, title]
+      properties:
+        kind: { type: string, enum: [EXPERIENCE, EDUCATION, SKILL, CERTIFICATE, PROJECT, LANGUAGE] }
+        title: { type: string }
+        organization: { type: [string, 'null'] }
+        startDate: { type: [string, 'null'] }
+        endDate: { type: [string, 'null'] }
+        description: { type: [string, 'null'] }
+    ResumeCreateInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        headline: { type: [string, 'null'] }
+        sections: { type: array, items: { $ref: '#/components/schemas/ResumeSection' } }
+        isDefault: { type: boolean }
+    ResumeUpdateInput:
+      type: object
+      properties:
+        name: { type: string }
+        headline: { type: [string, 'null'] }
+        sections: { type: array, items: { $ref: '#/components/schemas/ResumeSection' } }
+        isDefault: { type: boolean }
+    Resume:
+      type: object
+      required: [id, candidateId, name, sections, isDefault, version, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        candidateId: { type: string, format: uuid }
+        name: { type: string }
+        headline: { type: [string, 'null'] }
+        sections: { type: array, items: { $ref: '#/components/schemas/ResumeSection' } }
+        isDefault: { type: boolean }
+        version: { type: integer }
+        updatedAt: { type: string, format: date-time }
+    ApplyInput:
+      type: object
+      required: [jobId, resumeId]
+      properties:
+        jobId: { type: string, format: uuid }
+        resumeId: { type: string, format: uuid }
+        coverNote: { type: [string, 'null'] }
+    Application:
+      type: object
+      required: [id, jobId, candidateId, resumeId, status, history, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        jobId: { type: string, format: uuid }
+        candidateId: { type: string, format: uuid }
+        resumeId: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/ApplicationStatus' }
+        coverNote: { type: [string, 'null'] }
+        history:
+          type: array
+          items:
+            type: object
+            properties:
+              status: { $ref: '#/components/schemas/ApplicationStatus' }
+              note: { type: [string, 'null'] }
+              changedBy: { type: string, format: uuid }
+              at: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+    TransitionInput:
+      type: object
+      required: [to]
+      properties:
+        to: { $ref: '#/components/schemas/ApplicationStatus' }
+        note: { type: [string, 'null'] }
+    SplitRuleEntry:
+      type: object
+      required: [party, shareBps]
+      properties:
+        party: { type: string, enum: [INSTRUCTOR, PSYCHOLOGIST, CONSULTANT, FRANCHISE, HQ] }
+        shareBps: { type: integer, minimum: 0, maximum: 10000 }
+    SplitRuleInput:
+      type: object
+      required: [scope, entries]
+      properties:
+        scope: { type: string, enum: [COURSE, ASSESSMENT, CONSULTING, LEGAL, RECRUITMENT, SUBSCRIPTION] }
+        entries: { type: array, items: { $ref: '#/components/schemas/SplitRuleEntry' } }
+        expenseBps: { type: integer, minimum: 0, maximum: 10000 }
+    SplitRule:
+      allOf:
+        - $ref: '#/components/schemas/SplitRuleInput'
+        - type: object
+          properties:
+            id: { type: string, format: uuid }
+            updatedAt: { type: string, format: date-time }
+    PaymentIntentInput:
+      type: object
+      required: [amountMinor, currency, purpose, referenceId]
+      properties:
+        amountMinor: { type: integer, minimum: 1 }
+        currency: { type: string, enum: [IRR, USD, AMD] }
+        purpose: { type: string, enum: [COURSE, SUBSCRIPTION, ASSESSMENT, CONSULTING, LEGAL, RECRUITMENT] }
+        referenceId: { type: string, format: uuid }
+    Payment:
+      type: object
+      required: [id, userId, amountMinor, currency, status, gateway, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        amountMinor: { type: integer }
+        currency: { type: string }
+        status: { type: string, enum: [PENDING, PAID, FAILED, REFUNDED] }
+        gateway: { type: string }
+        gatewayRef: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+    LocalizedText:
+      type: object
+      required: [fa, en, hy]
+      properties:
+        fa: { type: string }
+        en: { type: string }
+        hy: { type: string }
+    InstrumentSummary:
+      type: object
+      required: [id, kind, title, description, estimatedMinutes, version, itemCount]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string }
+        title: { type: string }
+        description: { $ref: '#/components/schemas/LocalizedText' }
+        estimatedMinutes: { type: integer }
+        version: { type: integer }
+        itemCount: { type: integer }
+    InstrumentDetail:
+      allOf:
+        - $ref: '#/components/schemas/InstrumentSummary'
+        - type: object
+          required: [definition]
+          properties:
+            definition:
+              type: object
+              description: Items, scales, Likert config, version and non-clinical disclaimer (fa/en/hy).
+    ConsentGrantInput:
+      type: object
+      required: [type]
+      properties:
+        type: { type: string, enum: [PSYCHOMETRIC_TESTING, PSYCH_RESULTS_SHARING, MARKETING_PERSONALIZATION, DATA_PROCESSING] }
+    ConsentRecord:
+      type: object
+      required: [id, type, grantedAt, revokedAt]
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string }
+        grantedAt: { type: string, format: date-time }
+        revokedAt: { type: [string, 'null'], format: date-time }
+    AttemptStartInput:
+      type: object
+      required: [assessmentId]
+      properties:
+        assessmentId: { type: string, format: uuid }
+    AttemptSubmitInput:
+      type: object
+      required: [answers]
+      properties:
+        answers:
+          type: array
+          minItems: 5
+          maxItems: 120
+          items:
+            type: object
+            required: [itemId, value]
+            properties:
+              itemId: { type: string }
+              value: { type: integer, minimum: 1, maximum: 5 }
+    AttemptSummary:
+      type: object
+      required: [id, assessmentId, instrumentKind, instrumentTitle, state, startedAt, completedAt, reviewedAt]
+      properties:
+        id: { type: string, format: uuid }
+        assessmentId: { type: string, format: uuid }
+        instrumentKind: { type: string }
+        instrumentTitle: { type: string }
+        state: { type: string, enum: [IN_PROGRESS, COMPLETED, REVIEWED] }
+        startedAt: { type: string, format: date-time }
+        completedAt: { type: [string, 'null'], format: date-time }
+        reviewedAt: { type: [string, 'null'], format: date-time }
+    AttemptDetail:
+      allOf:
+        - $ref: '#/components/schemas/AttemptSummary'
+        - type: object
+          required: [result]
+          properties:
+            result:
+              type: [object, 'null']
+              description: >
+                Deterministic scale scores (0–100, LOW/MEDIUM/HIGH bands), Holland
+                code for RIASEC, non-clinical disclaimer, and the specialist review
+                block only after human sign-off.
+    ReviewInput:
+      type: object
+      required: [report, recommendations]
+      properties:
+        report: { type: string, minLength: 20, maxLength: 8000 }
+        recommendations: { type: string, minLength: 10, maxLength: 4000 }
+    CounselingScheduleInput:
+      type: object
+      required: [scheduledAt]
+      properties:
+        scheduledAt: { type: string, format: date-time }
+    CounselingCompleteInput:
+      type: object
+      required: [summary]
+      properties:
+        summary: { type: string, minLength: 10, maxLength: 4000 }
+        notes: { type: string, maxLength: 8000 }
+    CounselingSession:
+      type: object
+      required: [id, candidateId, status, requestedAt]
+      properties:
+        id: { type: string, format: uuid }
+        candidateId: { type: string, format: uuid }
+        candidateName: { type: [string, 'null'] }
+        specialistId: { type: [string, 'null'], format: uuid }
+        specialistName: { type: [string, 'null'] }
+        status: { type: string, enum: [REQUESTED, SCHEDULED, COMPLETED, CANCELLED] }
+        topic: { type: [string, 'null'] }
+        notes: { type: [string, 'null'], description: 'Staff-only; always null in candidate views.' }
+        summary: { type: [string, 'null'] }
+        requestedAt: { type: string, format: date-time }
+        scheduledAt: { type: [string, 'null'], format: date-time }
+        completedAt: { type: [string, 'null'], format: date-time }
